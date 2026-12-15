@@ -11,7 +11,7 @@
     "sources": "https://github.com/CampHQmc/ServerChatHeads/",
     "issues": "https://github.com/CampHQmc/ServerChatHeads/issues"
   },
-  "icon": "assets/chatheads/icon.png",
+  "icon": "assets/serverchatheads/icon.png",
   "license": "GPL-3.0",
   "environment": "*",
   "entrypoints": {
@@ -20,11 +20,13 @@
     ]
   },
   "mixins": [
-    "chatheads.mixins.json"
+    "serverchatheads.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.19.2",
-    "minecraft": "~1.21.11"
+    "fabricapi": ">=0.141.7+1.21.11",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
   },
   "suggests": {
     "styledchat": "*"

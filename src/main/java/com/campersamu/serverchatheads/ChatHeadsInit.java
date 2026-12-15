@@ -5,6 +5,7 @@ import eu.pb4.placeholders.api.PlaceholderContext;
 import eu.pb4.placeholders.api.PlaceholderResult;
 import eu.pb4.placeholders.api.Placeholders;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.objects.PlayerSprite;
@@ -40,6 +41,8 @@ public class ChatHeadsInit implements ModInitializer {
             return playerProfile.map(gameProfile -> PlaceholderResult.value(createHead(gameProfile)))
                     .orElseGet(() -> PlaceholderResult.value(DEFAULT_HEAD));
         });
+
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> loadConfig());
     }
 
     public static Component createHead(GameProfile gameProfile) {
