@@ -26,9 +26,9 @@ public class ChatHeadsInit implements ModInitializer {
     public static final Component DEFAULT_HEAD = Component.object(new PlayerSprite(ResolvableProfile.Static.EMPTY, true));
     public static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve(ChatHeadsInit.MODID.concat(".prop"));
     public static final Properties CONFIG = new Properties();
-
-
     //endregion
+
+
     @Override
     public void onInitialize() {
         loadConfig();
