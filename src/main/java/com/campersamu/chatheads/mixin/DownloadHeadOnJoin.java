@@ -2,12 +2,12 @@ package com.campersamu.chatheads.mixin;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
-import net.minecraft.network.ClientConnection;
+import net.minecraft.network.Connection;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.PlayerManager;
-import net.minecraft.server.network.ConnectedClientData;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.TextColor;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.TextColor;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -23,9 +23,9 @@ import java.net.URI;
 import static com.campersamu.chatheads.ChatHeadsInit.DEFAULT_HEAD_TEXTURE;
 import static com.campersamu.chatheads.ChatHeadsInit.HEAD_CACHE;
 import static com.campersamu.chatheads.ChatHeadsInit.LOGGER;
-import static net.minecraft.text.TextColor.fromRgb;
+import static net.minecraft.network.chat.TextColor.fromRgb;
 
-@Mixin(PlayerManager.class)
+@Mixin(PlayerList.class)
 public abstract class DownloadHeadOnJoin {
     //region Mixin Variables
     @Shadow
@@ -34,13 +34,13 @@ public abstract class DownloadHeadOnJoin {
     //endregion
 
     //Mixin into the player connect/join event and downlaod the skin for the player (needs a server restart to update)
-    @Inject(method = "onPlayerConnect", at = @At("HEAD"))
-    private void chatheads$invokeDownloadOnJoin(ClientConnection connection, ServerPlayerEntity player, ConnectedClientData clientData, CallbackInfo ci) {
+    @Inject(method = "placeNewPlayer", at = @At("HEAD"))
+    private void chatheads$invokeDownloadOnJoin(Connection connection, ServerPlayer player, CommonListenerCookie clientData, CallbackInfo ci) {
         final var profile = player.getGameProfile();
         //Use a new Thread since downloading a skin is slow and would slow down the player joining process
         new Thread(() -> {
             synchronized (HEAD_CACHE) {
-                final TextColor[][] head = HEAD_CACHE.computeIfAbsent(player.getUuid(), uuid -> chatheads$getPlayerHead(profile, player));
+                final TextColor[][] head = HEAD_CACHE.computeIfAbsent(player.getUUID(), uuid -> chatheads$getPlayerHead(profile, player));
                 HEAD_CACHE.put(profile.getId(), head);
             }
         }).start();
@@ -48,7 +48,7 @@ public abstract class DownloadHeadOnJoin {
 
     //region Util
     @Unique
-    private TextColor[][] chatheads$getPlayerHead(final GameProfile profile, final ServerPlayerEntity player) {
+    private TextColor[][] chatheads$getPlayerHead(final GameProfile profile, final ServerPlayer player) {
         //get skin url
         final MinecraftProfileTexture playerSkin = server.getSessionService().getTextures(profile).skin();
 

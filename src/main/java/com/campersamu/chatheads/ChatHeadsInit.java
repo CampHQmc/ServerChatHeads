@@ -6,11 +6,11 @@ import eu.pb4.polymer.autohost.impl.AutoHost;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.text.TextColor;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,8 +18,8 @@ import org.slf4j.LoggerFactory;
 import java.util.HashMap;
 import java.util.UUID;
 
-import static net.minecraft.text.Text.literal;
-import static net.minecraft.text.TextColor.fromRgb;
+import static net.minecraft.network.chat.Component.literal;
+import static net.minecraft.network.chat.TextColor.fromRgb;
 
 public class ChatHeadsInit implements DedicatedServerModInitializer {
     //region Constants
@@ -37,7 +37,7 @@ public class ChatHeadsInit implements DedicatedServerModInitializer {
             {fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0)},
             {fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0), fromRgb(0xffd7b0)},
     };
-    public static final Text DEFAULT_HEAD = paintHead(DEFAULT_HEAD_TEXTURE);
+    public static final Component DEFAULT_HEAD = paintHead(DEFAULT_HEAD_TEXTURE);
     public static final HashMap<UUID, TextColor[][]> HEAD_CACHE = new HashMap<>();
     //endregion
 
@@ -48,11 +48,11 @@ public class ChatHeadsInit implements DedicatedServerModInitializer {
         PolymerResourcePackUtils.addModAssets(MODID);
 
         //Register Placeholder
-        Placeholders.register(Identifier.of(MODID, PLAYER), (ctx, arg) -> {
-            if (ctx.gameProfile() == null || ctx.server().getUserCache() == null) return PlaceholderResult.value(DEFAULT_HEAD);
+        Placeholders.register(ResourceLocation.fromNamespaceAndPath(MODID, PLAYER), (ctx, arg) -> {
+            if (ctx.gameProfile() == null || ctx.server().getProfileCache() == null) return PlaceholderResult.value(DEFAULT_HEAD);
             if (arg == null || arg.isEmpty())
                 return PlaceholderResult.value(paintHead(HEAD_CACHE.getOrDefault(ctx.gameProfile().getId(), DEFAULT_HEAD_TEXTURE)));
-            final var playerProfile = ctx.server().getUserCache().findByName(arg);
+            final var playerProfile = ctx.server().getProfileCache().get(arg);
             return playerProfile.map(gameProfile -> PlaceholderResult.value(paintHead(HEAD_CACHE.getOrDefault(gameProfile.getId(), DEFAULT_HEAD_TEXTURE))))
                     .orElseGet(() -> PlaceholderResult.value(DEFAULT_HEAD));
         });
@@ -70,15 +70,15 @@ public class ChatHeadsInit implements DedicatedServerModInitializer {
     }
 
     //region Util
-    public static @NotNull Text paintHead(TextColor[][] head) {
-        MutableText text = Text.empty();
+    public static @NotNull Component paintHead(TextColor[][] head) {
+        MutableComponent text = Component.empty();
         for (int y = 0; y < 8; y++) {
             for (int x = 0; x < 8; x++) {
                 text = text
-                        .append(literal("" + (char) (((int) '\uF810') + y)).setStyle(Style.EMPTY.withColor(head[y][x]).withFont(Identifier.of(MODID, "pixel"))))
-                        .append(literal("\uE001").fillStyle(Style.EMPTY.withFont(Identifier.of(MODID, "pixel"))));
+                        .append(literal("" + (char) (((int) '\uF810') + y)).setStyle(Style.EMPTY.withColor(head[y][x]).withFont(ResourceLocation.fromNamespaceAndPath(MODID, "pixel"))))
+                        .append(literal("\uE001").withStyle(Style.EMPTY.withFont(ResourceLocation.fromNamespaceAndPath(MODID, "pixel"))));
             }
-            text = text.append(literal("\uE008").fillStyle(Style.EMPTY.withFont(Identifier.of(MODID, "pixel"))));
+            text = text.append(literal("\uE008").withStyle(Style.EMPTY.withFont(ResourceLocation.fromNamespaceAndPath(MODID, "pixel"))));
         }
 
         text.append(literal("  "));
