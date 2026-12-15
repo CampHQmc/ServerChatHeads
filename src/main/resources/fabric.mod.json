@@ -1,12 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "chatheads",
+  "id": "serverchatheads",
   "version": "${version}",
-  "name": "Chatheads",
+  "name": "ServerChatHeads",
   "description": "Use player heads in chat via placeholers, completely serverside!",
   "authors": [
-    "Camper_Samu",
-    "Cody (Original Minestom Extension)"
+    "Camper_Samu"
   ],
   "contact": {
     "sources": "https://github.com/CampHQmc/ServerChatHeads/",
@@ -14,21 +13,20 @@
   },
   "icon": "assets/chatheads/icon.png",
   "license": "GPL-3.0",
-  "environment": "server",
+  "environment": "*",
   "entrypoints": {
-    "server": [
-      "com.campersamu.chatheads.ChatHeadsInit"
+    "main": [
+      "com.campersamu.serverchatheads.ChatHeadsInit"
     ]
   },
   "mixins": [
     "chatheads.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.0",
-    "minecraft": "1.21.x"
+    "fabricloader": ">=0.19.2",
+    "minecraft": "~1.21.11"
   },
   "suggests": {
-    "polymer": "*",
     "styledchat": "*"
   }
 }
